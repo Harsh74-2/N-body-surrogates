@@ -378,6 +378,42 @@ benefits most from rollout-aware stability training, and the GNN's message
 passing buys in-distribution accuracy and small-*N* rollout accuracy more than
 out-of-distribution robustness.
 
+### The error-compounding lower bound
+
+The headline number that survives every re-run. The same checkpoints, scored
+two ways over the six out-of-distribution presets
+(`results/cross_N_audit.md`):
+
+- **No compounding** — the input window is rebuilt from the true reference at
+  every step, so prediction errors never feed back: the OOD mean error stays
+  flat at roughly 11–14% for every checkpoint, every body count.
+- **Full autoregressive rollout** — predictions feed back, and the same
+  checkpoints land at 64–74% OOD mean error, with no architecture separating
+  from the pack (diverged cells excluded).
+
+So feedback itself costs **×4.7–×6.3 in accuracy** on the surviving cells.
+Because diverged rollout cells (error above 100% of the scale length) are
+excluded from the rollout mean, this figure is a **lower bound**: at
+long horizons the true compounding cost is worse, and it is nearly
+independent of architecture, body count, and stability training.
+
+Written up in more detail in
+[×5 in the dark: what autoregressive rollout actually costs](https://harsh74-2.github.io/blog/compounding-cost/).
+
+### Companion writing
+
+- [Train a neural N-body surrogate in an afternoon](https://harsh74-2.github.io/blog/gpu-walkthrough/)
+  — a hands-on walkthrough of the per-body training and evaluation pipeline,
+  and when renting a GPU pays off.
+- [×5 in the dark: what autoregressive rollout actually costs](https://harsh74-2.github.io/blog/compounding-cost/)
+  — the compounding result above in full, with the protocol that isolates it.
+- [Validate a dynamics surrogate out of distribution](https://harsh74-2.github.io/blog/ood-checklist/)
+  — six ways a surrogate looks great in-distribution and fails on real
+  JPL Horizons data, and how to catch each one.
+
+Interactive result pages (168 videos, 336 plotly viewers, per-N dashboards)
+live on the [benchmark site](https://harsh74-2.github.io/N-body-surrogates/).
+
 ---
 
 ## Applicability and limitations
